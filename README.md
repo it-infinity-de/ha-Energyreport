@@ -13,6 +13,7 @@ Ein Automation-Blueprint für Home Assistant. Er verschickt regelmäßig einen R
 | **Zählerstände** | Zählerstand am Stichtag, Verbrauch im Berichtszeitraum, Verbrauch seit 1. Januar und Prognose fürs ganze Jahr |
 | **Kurzbewertung** | Hochgerechneter Jahresverbrauch mit Einordnung in eine Klasse (niedrig, mittel, erhöht, zu hoch) und Vergleich mit dem gleichen Zeitraum im Vorjahr |
 | **Kosten & Abschläge** | Erwartete Jahreskosten nach deinem Tarif, gegengerechnet mit den Abschlägen. Ergebnis ist das voraussichtliche **Guthaben oder die Nachzahlung** pro Medium und insgesamt |
+| **Solarstrom** | Bei PV-Zähler und Netzbezug: selbst genutzter und eingespeister Solarstrom, Eigenverbrauchsquote, Autarkiegrad und vermiedener Netzbezug in €. Mit Einspeise-Zähler gemessen, sonst über den Einspeiseanteil geschätzt |
 | **Vergleich** | Balken mit den Verbrauchsklassen (Standardwerte aus Heizspiegel, Stromspiegel und BDEW, alle anpassbar) |
 | **Monatsverlauf** | Ein Balkendiagramm pro Medium. Gemessene Monate sind kräftig eingefärbt, die Prognose hell |
 
@@ -226,6 +227,8 @@ Obergrenzen für die Klassen *niedrig*, *mittel* und *erhöht*. Was darüber lie
 | Kosten | Prognose × Arbeitspreis + Fixkosten bzw. Grundpreis pro Jahr |
 | Ergebnis | Abschläge × Anzahl − Kosten (positiv = Guthaben) |
 | Wärme je m² | Prognose ÷ Wohnfläche |
+| Eigenverbrauchsquote | selbst genutzter PV-Strom ÷ PV-Ertrag |
+| Autarkiegrad | selbst genutzter PV-Strom ÷ Stromverbrauch gesamt |
 | Strom gesamt | Mit Einspeise-Zähler: Netzbezug + PV-Ertrag − Einspeisung. Ohne: Netzbezug + PV-Ertrag × (1 − Einspeiseanteil) |
 
 Am 1. Januar entfallen alle Prognosen. Der Report zeigt dann die tatsächlichen Werte des abgelaufenen Jahres.

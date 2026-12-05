@@ -333,7 +333,9 @@ actions:
         {{ {'hk': hk, 'ha': (heat_abschlag * heat_anzahl) if d.heat else 0,
             'sk': sk, 'sa': (strom_abschlag * strom_anzahl) if d.strom else 0,
             'wk': wk, 'wa': (wasser_abschlag * wasser_anzahl) if d.water else 0,
-            'gesamt': ((d.strom.fc if d.strom else 0) + (([d.pv.fc - d.ex.fc, 0] | max) if (d.pv and d.ex) else ((d.pv.fc * (1 - pv_einspeisung / 100)) if d.pv else 0)))} }}
+            'gesamt': ((d.strom.fc if d.strom else 0) + (([d.pv.fc - d.ex.fc, 0] | max) if (d.pv and d.ex) else ((d.pv.fc * (1 - pv_einspeisung / 100)) if d.pv else 0))),
+            'eigen': (([d.pv.fc - d.ex.fc, 0] | max) if (d.pv and d.ex) else ((d.pv.fc * (1 - pv_einspeisung / 100)) if d.pv else 0)),
+            'einsp': ((d.ex.fc if d.ex else (d.pv.fc * pv_einspeisung / 100)) if d.pv else 0)} }}
   - variables:
       ann: "{{ d.n == 12 and not d.teil }}"
   - variables:
@@ -386,6 +388,23 @@ actions:
         {%- if w %}<tr><td {{ TD }}>Wasser/Abwasser</td><td {{ TD }}>{{ de(k.wk) }} €</td><td {{ TD }}>{{ wasser_anzahl | int }} × {{ de(wasser_abschlag) }} € = {{ de(k.wa) }} €</td><td {{ TD }}>{{ res(k.wa, k.wk) }}</td></tr>{% endif %}
         <tr><td {{ TD }}><b>Summe</b></td><td {{ TD }}><b>{{ de(k.hk + k.sk + k.wk) }} €</b></td><td {{ TD }}><b>{{ de(k.ha + k.sa + k.wa) }} €</b></td><td {{ TD }}>{{ res(k.ha + k.sa + k.wa, k.hk + k.sk + k.wk) }}</td></tr></table>
         <p style='font-size:11px;color:#666666;margin:6px 0 0'>{% if h %}Wärme: {{ de(h.fc) }} kWh × {{ de(heat_ap, 2) }} ct + {{ de(heat_fix, 2) }} € Fixkosten. {% endif %}{% if s %}Strom: {{ de(s.fc) }} kWh × {{ de(strom_ap, 2) }} ct + {{ de(strom_gp, 2) }} € Grundpreis. {% endif %}{% if w %}Wasser: {{ de(w.fc, 1) }} m³ × {{ de(wasser_preis, 2) }} €. {% endif %}Beträge brutto, gerundet.</p>
+        {%- if v and s %}{%- set gem = 'gemessen' if xe else 'geschätzt' -%}{%- set evq = (k.eigen / v.fc * 100) if v.fc > 0 else 0 -%}{%- set aut = (k.eigen / k.gesamt * 100) if k.gesamt > 0 else 0 -%}
+        <h3 {{ H3 }}>Solarstrom: Eigenverbrauch &amp; Autarkie {{ d.Y }}{{ '' if ann else ' (Prognose)' }}</h3>
+        <table cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse'>
+        <tr><td {{ TD }}>PV-Ertrag</td><td {{ TD }} align='right'>{{ de(v.fc) }} kWh</td></tr>
+        <tr><td {{ TD }}>davon selbst genutzt ({{ gem }})</td><td {{ TD }} align='right'>{{ de(k.eigen) }} kWh</td></tr>
+        <tr><td {{ TD }}>davon eingespeist ({{ gem }})</td><td {{ TD }} align='right'>{{ de(k.einsp) }} kWh</td></tr>
+        <tr><td {{ TD }}>Netzbezug</td><td {{ TD }} align='right'>{{ de(s.fc) }} kWh</td></tr>
+        <tr><td {{ TD }}>Stromverbrauch gesamt</td><td {{ TD }} align='right'>{{ de(k.gesamt) }} kWh</td></tr>
+        <tr><td {{ TD }}><b>Eigenverbrauchsquote</b> <span style='color:#666666;font-size:11px'>(selbst genutzt ÷ PV-Ertrag)</span></td><td {{ TD }} align='right'><b>{{ de(evq) }} %</b></td></tr>
+        <tr><td {{ TD }}><b>Autarkiegrad</b> <span style='color:#666666;font-size:11px'>(selbst genutzt ÷ Verbrauch gesamt)</span></td><td {{ TD }} align='right'><b>{{ de(aut) }} %</b></td></tr>
+        <tr><td {{ TD }}>Vermiedener Netzbezug <span style='color:#666666;font-size:11px'>(selbst genutzt × Arbeitspreis)</span></td><td {{ TD }} align='right'>ca. {{ de(k.eigen * strom_ap / 100) }} €</td></tr>
+        </table>
+        <p style='font-family:Arial,Helvetica,sans-serif;font-size:12px;margin:10px 0 3px'>PV-Ertrag: <span style='color:#f2a600'>■</span> selbst genutzt · <span style='color:#f8d98a'>■</span> eingespeist</p>
+        <table cellpadding='0' cellspacing='0' width='100%'><tr>{% if evq >= 0.5 %}<td width='{{ '%.1f' % evq }}%' style='background:#f2a600;height:12px;font-size:1px'>&nbsp;</td>{% endif %}{% if evq <= 99.5 %}<td style='background:#f8d98a;height:12px;font-size:1px'>&nbsp;</td>{% endif %}</tr></table>
+        <p style='font-family:Arial,Helvetica,sans-serif;font-size:12px;margin:8px 0 3px'>Verbrauch: <span style='color:#f2a600'>■</span> aus eigenem Solarstrom · <span style='color:#257de0'>■</span> aus dem Netz</p>
+        <table cellpadding='0' cellspacing='0' width='100%'><tr>{% if aut >= 0.5 %}<td width='{{ '%.1f' % aut }}%' style='background:#f2a600;height:12px;font-size:1px'>&nbsp;</td>{% endif %}{% if aut <= 99.5 %}<td style='background:#257de0;height:12px;font-size:1px'>&nbsp;</td>{% endif %}</tr></table>
+        {%- endif %}
         <h3 {{ H3 }}>Vergleich mit üblichen Verbräuchen</h3>
         {%- if h %}{{ bullet('Wärme', 'kWh/m²·a', h.fc / flaeche, eh, heat_k[3], 'Ø', '#f47230', 'Klasse: ' ~ cls(h.fc / flaeche, eh)) }}{% endif %}
         {%- if s %}{{ bullet('Strom (Netzbezug)', 'kWh/a', s.fc, es, strom_k[3], 'Ø', '#257de0', 'Klasse: ' ~ cls(s.fc, es) ~ ((', inkl. PV ca. ' ~ de(k.gesamt) ~ ' kWh = ' ~ cls(k.gesamt, es)) if v else '')) }}{% endif %}
@@ -402,6 +421,7 @@ actions:
         {{ 'TEST: ' if test_mode }}{{ titel }} – {{ haus }} (Stichtag {{ d.sti }})
         {% if d.heat %}Wärme: {{ de(d.heat.fc) }} kWh -> {{ r(k.ha, k.hk) }}
         {% endif %}{% if d.strom %}Strom Netz: {{ de(d.strom.fc) }} kWh -> {{ r(k.sa, k.sk) }}
+        {% endif %}{% if d.pv and d.strom and d.pv.fc > 0 and k.gesamt > 0 %}Solar: Eigenverbrauchsquote {{ de(k.eigen / d.pv.fc * 100) }} %, Autarkiegrad {{ de(k.eigen / k.gesamt * 100) }} %{{ '' if d.ex else ' (geschätzt)' }}
         {% endif %}{% if d.water %}Wasser: {{ de(d.water.fc, 1) }} m³ -> {{ r(k.wa, k.wk) }}
         {% endif %}Summe: {{ r(k.ha + k.sa + k.wa, k.hk + k.sk + k.wk) }}{{ '' if ann else ' (Prognose)' }}
   - action: smtp.send_message
