@@ -28,7 +28,7 @@ Stellt ha-mcp eine Best-Practice-Anleitung bereit (`ha_get_skill_guide`), liest 
 
 ### Schritt 2 – Zähler finden und prüfen
 
-Frag den Nutzer, welche Zähler er auswerten will: Wärme, Wasser, Strom-Netzbezug, PV. Suche dann passende Sensoren, z. B. mit `ha_search` oder per Abfrage nach `device_class` `energy` bzw. `water`, und lass den Nutzer bestätigen, welcher Sensor welcher Zähler ist.
+Frag den Nutzer, welche Zähler er auswerten will: Wärme, Wasser, Strom-Netzbezug, PV, Einspeisung. Lesekopf-Integrationen (Tasmota SML, ESPHome) liefern die Einspeisung oft als eigenen Sensor (OBIS 2.8.0), häufig ohne passende `device_class`/`state_class`; dann ist ein Template-Helfer nötig. Suche dann passende Sensoren, z. B. mit `ha_search` oder per Abfrage nach `device_class` `energy` bzw. `water`, und lass den Nutzer bestätigen, welcher Sensor welcher Zähler ist.
 
 Prüfe für jeden gewählten Sensor (`ha_get_state` bzw. `ha_get_entity`):
 
@@ -105,6 +105,7 @@ ha_config_set_automation(config={
 | `water_sensor` | entity | `""` | Wasser-Zählerstand in m³ (optional) |
 | `strom_sensor` | entity | `""` | Strom-Netzbezug in kWh (optional) |
 | `pv_sensor` | entity | `""` | PV-Ertrag in kWh (optional) |
+| `export_sensor` | entity | `""` | Einspeisung ins Netz in kWh (optional). Ersetzt die Schätzung über `pv_einspeisung` |
 | `notify_entity` | entity | – (Pflicht) | `notify`-Entität der SMTP-Integration |
 | `intervall` | `monat` \| `quartal` \| `halbjahr` \| `jahr` | `quartal` | Berichtsintervall |
 | `uhrzeit` | Zeit | `00:30:00` | Versandzeit am 1. des Monats |

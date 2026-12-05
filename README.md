@@ -162,7 +162,8 @@ Die Datei `blueprints/automation/zaehlerstand_report.yaml` nach `config/blueprin
 | Wärme | Zählerstand Fernwärme bzw. Wärmemengenzähler in kWh (bei Gas: Energie in kWh) |
 | Wasser | Zählerstand Wasser in m³ |
 | Strom-Netzbezug | Zählerstand Bezug aus dem Netz in kWh |
-| PV-/Balkonkraftwerk-Ertrag | Gesamtertrag in kWh. Wird nur angezeigt und für den geschätzten Gesamtstromverbrauch genutzt, ohne Kosten |
+| PV-/Balkonkraftwerk-Ertrag | Gesamtertrag in kWh. Wird nur angezeigt und für den Gesamtstromverbrauch genutzt, ohne Kosten |
+| Strom-Einspeisung | Zählerstand der Einspeisung ins Netz in kWh, z. B. das Register 2.8.0 vom Lesekopf am Stromzähler. Ist er gesetzt, wird der Gesamtstromverbrauch **gemessen** (Netzbezug + PV-Ertrag − Einspeisung) statt über den Einspeiseanteil geschätzt |
 
 Alle Zähler sind optional. Nicht vorhandene Zähler einfach leer lassen.
 
@@ -185,7 +186,7 @@ Alle Zähler sind optional. Nicht vorhandene Zähler einfach leer lassen.
 | Fixkosten bzw. Grundpreis pro Jahr | € pro Jahr. Bei Fernwärme: Grund-, Leistungs- und Verrechnungspreis zusammen, z. B. 10 kW × 30,00 € + 80,00 € = 380,00 € |
 | Wasserpreis | €/m³. Wenn du getrennte Preise hast, Wasser und Abwasser zusammenrechnen und den Grundpreis anteilig aufschlagen |
 | Abschlag, Anzahl | Monatlicher Abschlag und Zahl der Abschläge pro Jahr (bei vielen Versorgern 11) |
-| Geschätzte Einspeisung | Anteil des PV-Ertrags, der ins Netz geht. Daraus wird der Gesamtverbrauch geschätzt: Netzbezug + PV-Eigenverbrauch |
+| Geschätzte Einspeisung | Anteil des PV-Ertrags, der ins Netz geht. Daraus wird der Gesamtverbrauch geschätzt: Netzbezug + PV-Eigenverbrauch. Wird nur genutzt, wenn kein Einspeise-Zähler gewählt ist |
 
 ### Vergleichsklassen (eingeklappt)
 
@@ -225,7 +226,7 @@ Obergrenzen für die Klassen *niedrig*, *mittel* und *erhöht*. Was darüber lie
 | Kosten | Prognose × Arbeitspreis + Fixkosten bzw. Grundpreis pro Jahr |
 | Ergebnis | Abschläge × Anzahl − Kosten (positiv = Guthaben) |
 | Wärme je m² | Prognose ÷ Wohnfläche |
-| Strom gesamt (geschätzt) | Netzbezug + PV-Ertrag × (1 − Einspeiseanteil) |
+| Strom gesamt | Mit Einspeise-Zähler: Netzbezug + PV-Ertrag − Einspeisung. Ohne: Netzbezug + PV-Ertrag × (1 − Einspeiseanteil) |
 
 Am 1. Januar entfallen alle Prognosen. Der Report zeigt dann die tatsächlichen Werte des abgelaufenen Jahres.
 
