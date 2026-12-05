@@ -72,7 +72,7 @@ Frag in einem Block. Gib dabei die Einheit an und erinnere daran, dass Bruttopre
   - Bei Fernwärme bestehen die Fixkosten meist aus Leistungspreis × kW plus Verrechnungspreis. Rechne die Summe vor.
   - Beim Wasser: Wasser und Abwasser zusammenrechnen, Grundpreis anteilig aufschlagen.
 - **Bei PV:** geschätzter Einspeiseanteil in Prozent. Falls unbekannt, 20 % vorschlagen.
-- **Optional:** eigene Vergleichsklassen. Andere Personenzahl, anderer Energieträger oder anderes Baujahr bedeuten andere Werte aus Heizspiegel und Stromspiegel.
+- **Optional:** eigene Vergleichsklassen. Andere Personenzahl, anderer Energieträger, anderes Baujahr oder eine Wohnfläche außerhalb von 80–150 m² bedeuten andere Werte aus Heizspiegel und Stromspiegel. Die README nennt die Heizspiegel-Werte für die üblichen Energieträger.
 
 ### Schritt 6 – Blueprint importieren
 
@@ -121,7 +121,7 @@ ha_config_set_automation(config={
 | `pv_einspeisung` | % | 20 | Geschätzter Einspeiseanteil |
 | `wasser_preis` | €/m³ | 6 | Wasserpreis inkl. Abwasser und Grundpreis |
 | `wasser_abschlag` / `wasser_anzahl` | € / Anzahl | 45 / 11 | Abschlag Wasser und Abwasser |
-| `heat_k1`, `heat_k2`, `heat_k3`, `heat_ref` | kWh/m²·a | 27, 50, 83, 89 | Klassengrenzen und Durchschnitt Wärme |
+| `heat_k1`, `heat_k2`, `heat_k3`, `heat_ref` | kWh/m²·a | 22, 51, 110, 36 | Klassengrenzen und Durchschnitt Wärme |
 | `strom_k1`, `strom_k2`, `strom_k3`, `strom_ref` | kWh/a | 2200, 2900, 4000, 2700 | Klassengrenzen und Durchschnitt Strom |
 | `wasser_k1`, `wasser_k2`, `wasser_k3`, `wasser_ref` | l/Person·Tag | 92, 137, 185, 122 | Klassengrenzen und Durchschnitt Wasser |
 

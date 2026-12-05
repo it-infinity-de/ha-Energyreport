@@ -193,12 +193,14 @@ Obergrenzen für die Klassen *niedrig*, *mittel* und *erhöht*. Was darüber lie
 
 | Medium | Standardwerte | Quelle |
 |---|---|---|
-| Wärme (kWh/m²·a) | 27 / 50 / 83, Ø 89 | Heizspiegel 2025, Fernwärme, Gebäude ab Baujahr 2002 |
+| Wärme (kWh/m²·a) | 22 / 51 / 110, Ø 36 | Heizspiegel 2026 (Abrechnungsjahr 2025), Fernwärme, Gebäude ab Baujahr 2002 mit 80–150 m² Wohnfläche. Der Heizspiegel nennt keinen eigenen Durchschnitt, die Klasse „mittel“ gilt als Durchschnitt. Als Ø ist deshalb die Mitte dieser Klasse eingetragen |
 | Strom (kWh/a) | 2.200 / 2.900 / 4.000, Ø 2.700 | Stromspiegel 2025, Haus, 2 Personen, ohne elektrische Warmwasserbereitung |
 | Wasser (l/Person·Tag) | 92 / 137 / 185, Ø 122 | Eigene Einteilung um den BDEW-Bundesschnitt von 122 l |
 
 > [!TIP]
-> Bei anderer Personenzahl, anderem Energieträger (Gas, Öl, Wärmepumpe) oder anderem Gebäudealter die passenden Werte aus dem aktuellen [Heizspiegel](https://www.heizspiegel.de) bzw. [Stromspiegel](https://www.stromspiegel.de) eintragen.
+> Bei anderer Personenzahl, anderem Energieträger (Gas, Öl, Wärmepumpe), anderem Gebäudealter oder einer Wohnfläche außerhalb von 80–150 m² die passenden Werte aus dem aktuellen [Heizspiegel](https://www.heizspiegel.de) bzw. [Stromspiegel](https://www.stromspiegel.de) eintragen. Beide erscheinen einmal im Jahr: der Heizspiegel im Herbst, der Stromspiegel im Frühjahr.
+>
+> Werte aus dem Heizspiegel 2026, Gebäude ab Baujahr 2002, 80–150 m², Obergrenzen niedrig / mittel / erhöht in kWh/m²·a: Erdgas 35 / 70 / 119, Heizöl 57 / 95 / 152, Fernwärme 22 / 51 / 110, Wärmepumpe 11 / 21 / 47, Holzpellets 43 / 85 / 144.
 
 ---
 

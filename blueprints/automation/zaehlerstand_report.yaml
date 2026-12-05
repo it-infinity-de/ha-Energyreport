@@ -198,14 +198,14 @@ blueprint:
       collapsed: true
       description: >-
         Obergrenzen für die Klassen niedrig, mittel und erhöht; darüber liegt „zu hoch“.
-        Standardwerte: Heizspiegel 2025 (Fernwärme, Baujahr ab 2002), Stromspiegel 2025
+        Standardwerte: Heizspiegel 2026 (Abrechnungsjahr 2025, Fernwärme, Baujahr ab 2002, 80–150 m²), Stromspiegel 2025
         (Haus, 2 Personen, ohne elektrische Warmwasserbereitung) und für Wasser eine eigene
         Einteilung um den BDEW-Schnitt von 122 l pro Person und Tag.
       input:
-        heat_k1: {name: "Wärme: niedrig bis", default: 27, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
-        heat_k2: {name: "Wärme: mittel bis", default: 50, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
-        heat_k3: {name: "Wärme: erhöht bis", default: 83, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
-        heat_ref: {name: "Wärme: Durchschnitt", default: 89, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
+        heat_k1: {name: "Wärme: niedrig bis", default: 22, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
+        heat_k2: {name: "Wärme: mittel bis", default: 51, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
+        heat_k3: {name: "Wärme: erhöht bis", default: 110, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
+        heat_ref: {name: "Wärme: Durchschnitt (Heizspiegel: Mitte der Klasse mittel)", default: 36, selector: {number: {min: 0, max: 500, unit_of_measurement: kWh/m²·a, mode: box}}}
         strom_k1: {name: "Strom: niedrig bis", default: 2200, selector: {number: {min: 0, max: 20000, unit_of_measurement: kWh/a, mode: box}}}
         strom_k2: {name: "Strom: mittel bis", default: 2900, selector: {number: {min: 0, max: 20000, unit_of_measurement: kWh/a, mode: box}}}
         strom_k3: {name: "Strom: erhöht bis", default: 4000, selector: {number: {min: 0, max: 20000, unit_of_measurement: kWh/a, mode: box}}}
