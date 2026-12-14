@@ -164,7 +164,7 @@ Die Datei `blueprints/automation/zaehlerstand_report.yaml` nach `config/blueprin
 | Wasser | Zählerstand Wasser in m³ |
 | Strom-Netzbezug | Zählerstand Bezug aus dem Netz in kWh |
 | PV-/Balkonkraftwerk-Ertrag | Gesamtertrag in kWh. Wird nur angezeigt und für den Gesamtstromverbrauch genutzt, ohne Kosten |
-| Strom-Einspeisung | Zählerstand der Einspeisung ins Netz in kWh, z. B. das Register 2.8.0 vom Lesekopf am Stromzähler. Ist er gesetzt, wird der Gesamtstromverbrauch **gemessen** (Netzbezug + PV-Ertrag − Einspeisung) statt über den Einspeiseanteil geschätzt |
+| Strom-Einspeisung | Zählerstand der Einspeisung ins Netz in kWh, z. B. das Register 2.8.0 vom Lesekopf am Stromzähler. Ist er gesetzt, wird der Gesamtstromverbrauch **gemessen** (Netzbezug + PV-Ertrag − Einspeisung) statt über den Einspeiseanteil geschätzt. Das gilt nur, wenn seine Langzeitstatistik mindestens so weit zurückreicht wie die des PV-Zählers; sonst würde die Einspeisung vor Beginn der Aufzeichnung fehlen und der Eigenverbrauch auf 100 % springen. Bis dahin rechnet der Report mit dem geschätzten Einspeiseanteil und nennt den Grund in der Fußnote |
 
 Alle Zähler sind optional. Nicht vorhandene Zähler einfach leer lassen.
 
@@ -187,7 +187,7 @@ Alle Zähler sind optional. Nicht vorhandene Zähler einfach leer lassen.
 | Fixkosten bzw. Grundpreis pro Jahr | € pro Jahr. Bei Fernwärme: Grund-, Leistungs- und Verrechnungspreis zusammen, z. B. 10 kW × 30,00 € + 80,00 € = 380,00 € |
 | Wasserpreis | €/m³. Wenn du getrennte Preise hast, Wasser und Abwasser zusammenrechnen und den Grundpreis anteilig aufschlagen |
 | Abschlag, Anzahl | Monatlicher Abschlag und Zahl der Abschläge pro Jahr (bei vielen Versorgern 11) |
-| Geschätzte Einspeisung | Anteil des PV-Ertrags, der ins Netz geht. Daraus wird der Gesamtverbrauch geschätzt: Netzbezug + PV-Eigenverbrauch. Wird nur genutzt, wenn kein Einspeise-Zähler gewählt ist |
+| Geschätzte Einspeisung | Anteil des PV-Ertrags, der ins Netz geht. Daraus wird der Gesamtverbrauch geschätzt: Netzbezug + PV-Eigenverbrauch. Wird genutzt, wenn kein Einspeise-Zähler gewählt ist oder dessen Statistik später beginnt als die des PV-Zählers |
 
 ### Vergleichsklassen (eingeklappt)
 
@@ -229,7 +229,7 @@ Obergrenzen für die Klassen *niedrig*, *mittel* und *erhöht*. Was darüber lie
 | Wärme je m² | Prognose ÷ Wohnfläche |
 | Eigenverbrauchsquote | selbst genutzter PV-Strom ÷ PV-Ertrag |
 | Autarkiegrad | selbst genutzter PV-Strom ÷ Stromverbrauch gesamt |
-| Strom gesamt | Mit Einspeise-Zähler: Netzbezug + PV-Ertrag − Einspeisung. Ohne: Netzbezug + PV-Ertrag × (1 − Einspeiseanteil) |
+| Strom gesamt | Mit Einspeise-Zähler (Statistik ab Beginn des PV-Zählers): Netzbezug + PV-Ertrag − Einspeisung. Ohne: Netzbezug + PV-Ertrag × (1 − Einspeiseanteil) |
 
 Am 1. Januar entfallen alle Prognosen. Der Report zeigt dann die tatsächlichen Werte des abgelaufenen Jahres.
 

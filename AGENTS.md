@@ -71,7 +71,7 @@ Frag in einem Block. Gib dabei die Einheit an und erinnere daran, dass Bruttopre
 - **Pro vorhandenem Medium:** Arbeitspreis, Fixkosten bzw. Grundpreis pro Jahr, monatlicher Abschlag und Anzahl der Abschläge pro Jahr
   - Bei Fernwärme bestehen die Fixkosten meist aus Leistungspreis × kW plus Verrechnungspreis. Rechne die Summe vor.
   - Beim Wasser: Wasser und Abwasser zusammenrechnen, Grundpreis anteilig aufschlagen.
-- **Bei PV:** geschätzter Einspeiseanteil in Prozent. Falls unbekannt, 20 % vorschlagen.
+- **Bei PV:** geschätzter Einspeiseanteil in Prozent. Falls unbekannt, 20 % vorschlagen. Wird ein Einspeise-Zähler neu eingebunden, gilt die Schätzung weiter, bis seine Statistik das ganze Jahr abdeckt. Zeigt die Wechselrichter- oder Speicher-App die Einspeisung (z. B. „Zum Netz“), daraus den Anteil berechnen: Einspeisung ÷ PV-Ertrag.
 - **Optional:** eigene Vergleichsklassen. Andere Personenzahl, anderer Energieträger, anderes Baujahr oder eine Wohnfläche außerhalb von 80–150 m² bedeuten andere Werte aus Heizspiegel und Stromspiegel. Die README nennt die Heizspiegel-Werte für die üblichen Energieträger.
 
 ### Schritt 6 – Blueprint importieren
@@ -105,7 +105,7 @@ ha_config_set_automation(config={
 | `water_sensor` | entity | `""` | Wasser-Zählerstand in m³ (optional) |
 | `strom_sensor` | entity | `""` | Strom-Netzbezug in kWh (optional) |
 | `pv_sensor` | entity | `""` | PV-Ertrag in kWh (optional) |
-| `export_sensor` | entity | `""` | Einspeisung ins Netz in kWh (optional). Ersetzt die Schätzung über `pv_einspeisung` |
+| `export_sensor` | entity | `""` | Einspeisung ins Netz in kWh (optional). Ersetzt die Schätzung über `pv_einspeisung`, sobald seine Langzeitstatistik so weit zurückreicht wie die des PV-Sensors |
 | `notify_entity` | entity | – (Pflicht) | `notify`-Entität der SMTP-Integration |
 | `intervall` | `monat` \| `quartal` \| `halbjahr` \| `jahr` | `quartal` | Berichtsintervall |
 | `uhrzeit` | Zeit | `00:30:00` | Versandzeit am 1. des Monats |
