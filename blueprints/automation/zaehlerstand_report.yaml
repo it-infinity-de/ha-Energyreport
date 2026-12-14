@@ -321,21 +321,25 @@ actions:
         {%- set qv = e1 - (p.v[p.k.index(kq)] if kq in p.k else s0) -%}
         {%- set pq = m.py[ps - 1:n] -%}
         {%- set pqs = (pq | sum) if (pq | select('none') | list | count == 0) else none -%}
-        {%- set r = {'s0': s0, 'e': e1, 'ytd': e1 - s0, 'fc': e1 - s0 + f.rest, 'q': qv, 'pq': pqs, 'mo': f.mo} -%}
+        {%- set r = {'von': (p.k | min) if p.k else none, 's0': s0, 'e': e1, 'ytd': e1 - s0, 'fc': e1 - s0 + f.rest, 'q': qv, 'pq': pqs, 'mo': f.mo} -%}
         {%- if k == 'heat' -%}{%- set out.heat = r -%}{%- elif k == 'water' -%}{%- set out.water = r -%}{%- elif k == 'strom' -%}{%- set out.strom = r -%}{%- elif k == 'pv' -%}{%- set out.pv = r -%}{%- else -%}{%- set out.ex = r -%}{%- endif -%}
         {%- endfor -%}
         {{ {'Y': Y, 'n': n, 'ps': ps, 'teil': test_mode and restf > 0, 'sti': sti.strftime('%d.%m.%Y, %H:%M'), 'heat': out.heat, 'water': out.water, 'strom': out.strom, 'pv': out.pv, 'ex': out.ex} }}
   - variables:
       k: |-
+        {%- set ks = '%04d-12' % (d.Y - 1) -%}
+        {%- set exok = true if (d.pv and d.ex and d.pv.von is not none and d.ex.von is not none and d.ex.von <= ([d.pv.von, ks] | max)) else false -%}
+        {%- set eig = ([d.pv.fc - d.ex.fc, 0] | max) if exok else ((d.pv.fc * (1 - pv_einspeisung / 100)) if d.pv else 0) -%}
         {%- set hk = (d.heat.fc * heat_ap / 100 + heat_fix) if d.heat else 0 -%}
         {%- set sk = (d.strom.fc * strom_ap / 100 + strom_gp) if d.strom else 0 -%}
         {%- set wk = (d.water.fc * wasser_preis) if d.water else 0 -%}
         {{ {'hk': hk, 'ha': (heat_abschlag * heat_anzahl) if d.heat else 0,
             'sk': sk, 'sa': (strom_abschlag * strom_anzahl) if d.strom else 0,
             'wk': wk, 'wa': (wasser_abschlag * wasser_anzahl) if d.water else 0,
-            'gesamt': ((d.strom.fc if d.strom else 0) + (([d.pv.fc - d.ex.fc, 0] | max) if (d.pv and d.ex) else ((d.pv.fc * (1 - pv_einspeisung / 100)) if d.pv else 0))),
-            'eigen': (([d.pv.fc - d.ex.fc, 0] | max) if (d.pv and d.ex) else ((d.pv.fc * (1 - pv_einspeisung / 100)) if d.pv else 0)),
-            'einsp': ((d.ex.fc if d.ex else (d.pv.fc * pv_einspeisung / 100)) if d.pv else 0)} }}
+            'exok': exok, 'exteil': true if (d.pv and d.ex and not exok) else false,
+            'gesamt': (d.strom.fc if d.strom else 0) + eig,
+            'eigen': eig,
+            'einsp': ((d.pv.fc - eig) if d.pv else 0)} }}
   - variables:
       ann: "{{ d.n == 12 and not d.teil }}"
   - variables:
@@ -375,7 +379,7 @@ actions:
         <li><b>Wärme:</b> {{ P }}{{ de(h.fc) }} kWh = {{ de(hm2) }} kWh/m²·a bei {{ de(flaeche, 2) }} m², Klasse <b>{{ cls(hm2, eh) }}</b> (Ø {{ de(heat_k[3]) }} kWh/m²·a).{% if not ann and not d.teil and h.pq is not none %} {{ zeitraum }}: {{ de(h.q) }} kWh, gleicher Zeitraum im Vorjahr {{ de(h.pq) }} kWh.{% endif %}</li>
         {%- endif %}
         {%- if s %}
-        <li><b>Strom:</b> {{ P }}{{ de(s.fc) }} kWh Netzbezug, Klasse <b>{{ cls(s.fc, es) }}</b> (Ø {{ de(strom_k[3]) }} kWh).{% if v %} Mit selbst genutztem PV-Strom{{ ' (gemessen)' if xe else '' }} ca. {{ de(k.gesamt) }} kWh gesamt ({{ cls(k.gesamt, es) }}).{% endif %}{% if not ann and not d.teil and s.pq is not none %} {{ zeitraum }}: {{ de(s.q) }} kWh, Vorjahreszeitraum {{ de(s.pq) }} kWh.{% endif %}</li>
+        <li><b>Strom:</b> {{ P }}{{ de(s.fc) }} kWh Netzbezug, Klasse <b>{{ cls(s.fc, es) }}</b> (Ø {{ de(strom_k[3]) }} kWh).{% if v %} Mit selbst genutztem PV-Strom{{ ' (gemessen)' if k.exok else '' }} ca. {{ de(k.gesamt) }} kWh gesamt ({{ cls(k.gesamt, es) }}).{% endif %}{% if not ann and not d.teil and s.pq is not none %} {{ zeitraum }}: {{ de(s.q) }} kWh, Vorjahreszeitraum {{ de(s.pq) }} kWh.{% endif %}</li>
         {%- endif %}
         {%- if w %}
         <li><b>Wasser:</b> {{ P }}{{ de(w.fc, 1) }} m³ = ca. {{ de(w.fc * 1000 / 365 / personen) }} l pro Person und Tag, Klasse <b>{{ cls(w.fc, ew) }}</b> (Ø {{ de(wasser_k[3]) }} l).{% if not ann and not d.teil and w.pq is not none %} {{ zeitraum }}: {{ de(w.q, 1) }} m³, Vorjahreszeitraum {{ de(w.pq, 1) }} m³.{% endif %}</li>
@@ -388,7 +392,7 @@ actions:
         {%- if w %}<tr><td {{ TD }}>Wasser/Abwasser</td><td {{ TD }}>{{ de(k.wk) }} €</td><td {{ TD }}>{{ wasser_anzahl | int }} × {{ de(wasser_abschlag) }} € = {{ de(k.wa) }} €</td><td {{ TD }}>{{ res(k.wa, k.wk) }}</td></tr>{% endif %}
         <tr><td {{ TD }}><b>Summe</b></td><td {{ TD }}><b>{{ de(k.hk + k.sk + k.wk) }} €</b></td><td {{ TD }}><b>{{ de(k.ha + k.sa + k.wa) }} €</b></td><td {{ TD }}>{{ res(k.ha + k.sa + k.wa, k.hk + k.sk + k.wk) }}</td></tr></table>
         <p style='font-size:11px;color:#666666;margin:6px 0 0'>{% if h %}Wärme: {{ de(h.fc) }} kWh × {{ de(heat_ap, 2) }} ct + {{ de(heat_fix, 2) }} € Fixkosten. {% endif %}{% if s %}Strom: {{ de(s.fc) }} kWh × {{ de(strom_ap, 2) }} ct + {{ de(strom_gp, 2) }} € Grundpreis. {% endif %}{% if w %}Wasser: {{ de(w.fc, 1) }} m³ × {{ de(wasser_preis, 2) }} €. {% endif %}Beträge brutto, gerundet.</p>
-        {%- if v and s %}{%- set gem = 'gemessen' if xe else 'geschätzt' -%}{%- set evq = (k.eigen / v.fc * 100) if v.fc > 0 else 0 -%}{%- set aut = (k.eigen / k.gesamt * 100) if k.gesamt > 0 else 0 -%}
+        {%- if v and s %}{%- set gem = 'gemessen' if k.exok else 'geschätzt' -%}{%- set evq = (k.eigen / v.fc * 100) if v.fc > 0 else 0 -%}{%- set aut = (k.eigen / k.gesamt * 100) if k.gesamt > 0 else 0 -%}
         <h3 {{ H3 }}>Solarstrom: Eigenverbrauch &amp; Autarkie {{ d.Y }}{{ '' if ann else ' (Prognose)' }}</h3>
         <table cellpadding='0' cellspacing='0' width='100%' style='border-collapse:collapse'>
         <tr><td {{ TD }}>PV-Ertrag</td><td {{ TD }} align='right'>{{ de(v.fc) }} kWh</td></tr>
@@ -412,7 +416,7 @@ actions:
         {%- if h %}{{ bars('Wärme pro Monat (kWh)', h.mo, '#f47230', '#fbc7ac', 0) }}{% endif %}
         {%- if s %}{{ bars('Strom-Netzbezug pro Monat (kWh)', s.mo, '#257de0', '#a8cbf3', 0) }}{% endif %}
         {%- if w %}{{ bars('Wasser pro Monat (m³)', w.mo, '#00b894', '#99e3d4', 1) }}{% endif %}
-        <p style='font-size:11px;color:#666666;margin:16px 0 0'>{% if not ann %}Helle Balken bzw. graue Werte = Prognose aus dem jeweiligen Vorjahresmonat. {% endif %}{% if v and s and xe %}Strom gesamt: Netzbezug + PV-Ertrag − gemessene Einspeisung. {% elif v and s %}Strom gesamt: Annahme {{ de(pv_einspeisung) }} % des PV-Ertrags werden eingespeist. {% endif %}Quelle: Home Assistant Langzeitstatistik. Wohnfläche {{ de(flaeche, 2) }} m², {{ personen | int }} Personen.</p>
+        <p style='font-size:11px;color:#666666;margin:16px 0 0'>{% if not ann %}Helle Balken bzw. graue Werte = Prognose aus dem jeweiligen Vorjahresmonat. {% endif %}{% if v and s and k.exok %}Strom gesamt: Netzbezug + PV-Ertrag − gemessene Einspeisung. {% elif v and s %}Strom gesamt: Annahme {{ de(pv_einspeisung) }} % des PV-Ertrags werden eingespeist.{% if k.exteil %} Der Einspeise-Zähler hat erst Statistikdaten ab {{ xe.von[5:] }}/{{ xe.von[:4] }}, der PV-Zähler ab {{ v.von[5:] }}/{{ v.von[:4] }}; die gemessene Einspeisung deckt das Jahr daher noch nicht ab.{% endif %} {% endif %}Quelle: Home Assistant Langzeitstatistik. Wohnfläche {{ de(flaeche, 2) }} m², {{ personen | int }} Personen.</p>
         </div>
   - variables:
       message: |-
@@ -421,7 +425,7 @@ actions:
         {{ 'TEST: ' if test_mode }}{{ titel }} – {{ haus }} (Stichtag {{ d.sti }})
         {% if d.heat %}Wärme: {{ de(d.heat.fc) }} kWh -> {{ r(k.ha, k.hk) }}
         {% endif %}{% if d.strom %}Strom Netz: {{ de(d.strom.fc) }} kWh -> {{ r(k.sa, k.sk) }}
-        {% endif %}{% if d.pv and d.strom and d.pv.fc > 0 and k.gesamt > 0 %}Solar: Eigenverbrauchsquote {{ de(k.eigen / d.pv.fc * 100) }} %, Autarkiegrad {{ de(k.eigen / k.gesamt * 100) }} %{{ '' if d.ex else ' (geschätzt)' }}
+        {% endif %}{% if d.pv and d.strom and d.pv.fc > 0 and k.gesamt > 0 %}Solar: Eigenverbrauchsquote {{ de(k.eigen / d.pv.fc * 100) }} %, Autarkiegrad {{ de(k.eigen / k.gesamt * 100) }} %{{ '' if k.exok else ' (geschätzt)' }}
         {% endif %}{% if d.water %}Wasser: {{ de(d.water.fc, 1) }} m³ -> {{ r(k.wa, k.wk) }}
         {% endif %}Summe: {{ r(k.ha + k.sa + k.wa, k.hk + k.sk + k.wk) }}{{ '' if ann else ' (Prognose)' }}
   - action: smtp.send_message
